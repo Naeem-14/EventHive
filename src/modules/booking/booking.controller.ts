@@ -25,7 +25,7 @@ async function getBookings(req: Request, res: Response) {
       statusCode: 200,
       success: true,
       message: "Bookings retrieved successfully",
-      data: result.rows,
+      data: result.rows.toReversed(),
     });
   } catch (error) {
     sendErrorResponse(res, error);

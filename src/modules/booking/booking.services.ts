@@ -79,20 +79,20 @@ async function getBookingsFromDb(userId: string) {
   return result;
 }
 
-async function cancelBookingFromDb(id: string, userId: string) {
+async function cancelBookingFromDb(bookingId: string, userId: string) {
   const booking = await pool.query(
     `
     SELECT * FROM bookings WHERE id=$1
   `,
-    [id],
+    [bookingId],
   );
-  const bookedEvent = booking.rows[0];
+  const userBooking = booking.rows[0];
 
   if (booking.rowCount === 0) {
     throw new AppError("Booking not found", 404);
-  } else if (userId !== bookedEvent.attendee_id) {
-    throw new AppError("", 403);
-  } else if (bookedEvent.status === "cancelled") {
+  } else if (userId !== userBooking.attendee_id) {
+    throw new AppError("Forbidden", 403);
+  } else if (userBooking.status === "cancelled") {
     throw new AppError("Booking already cancelled", 409);
   }
 
@@ -100,12 +100,25 @@ async function cancelBookingFromDb(id: string, userId: string) {
     `
     SELECT * FROM events WHERE id=$1
   `,
-    [bookedEvent.event_id],
+    [userBooking.event_id],
   );
 
   if (event.rows[0].date < new Date()) {
     throw new AppError("The event has already passed", 400);
   }
+
+  const ticketsBooked = userBooking.tickets_booked;
+  const availableTickets = event.rows[0].available_seats + ticketsBooked;
+
+  await pool.query(
+    `
+    UPDATE events
+    SET
+      available_seats = $1
+      WHERE id=$2
+  `,
+    [availableTickets, userBooking.event_id],
+  );
 
   const result = await pool.query(
     `
@@ -114,7 +127,7 @@ async function cancelBookingFromDb(id: string, userId: string) {
     WHERE id=$1
     RETURNING *
   `,
-    [bookedEvent.id],
+    [userBooking.id],
   );
 
   return result;
