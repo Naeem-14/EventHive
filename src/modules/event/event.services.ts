@@ -92,23 +92,49 @@ async function getSingleEventFromDb(id: string) {
 async function updateEventFromDb(
   id: string,
   updaterId: string,
-  payload: Partial<IEvent>,
+  payload: unknown,
 ) {
-  const { title, description, category, date, location, total_seats, price } =
-    payload;
+  if (id.trim() === "" || !Number.isInteger(Number(id))) {
+    throw new AppError("Invalid Id", 400);
+  }
 
-  const organizerId = await pool.query(
+  const parsed = eventSchemas.updateEventSchemas.safeParse(payload);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Validation Error";
+    throw new AppError(message, 400);
+  }
+
+  if (Object.keys(parsed.data).length === 0) {
+    throw new AppError("Empty Body", 400);
+  }
+
+  const { title, description, category, date, location, total_seats, price } =
+    parsed.data;
+
+  const event = await pool.query(
     `
-      SELECT organizer_id FROM events WHERE id=$1
+      SELECT * FROM events WHERE id=$1
     `,
     [id],
   );
-  if (Object.keys(payload).length === 0) {
-    throw new AppError("Empty Body", 400);
-  } else if (organizerId.rowCount === 0) {
+
+  if (event.rowCount === 0) {
     throw new AppError("Event not found", 404);
-  } else if (organizerId.rows[0].organizer_id !== updaterId) {
+  } else if (event.rows[0].organizer_id !== updaterId) {
     throw new AppError("You are not the owner of this event!", 403);
+  }
+
+  if (
+    total_seats !== undefined &&
+    total_seats < event.rows[0].total_seats - event.rows[0].available_seats
+  ) {
+    throw new AppError("Total seats below tickets sold", 400);
+  }
+
+  const ticketsSold = event.rows[0].total_seats - event.rows[0].available_seats;
+  let remainingSeats = event.rows[0].available_seats;
+  if (total_seats !== undefined) {
+    remainingSeats = total_seats - ticketsSold;
   }
 
   const result = await pool.query(
@@ -121,12 +147,12 @@ async function updateEventFromDb(
       date = COALESCE($4, date),
       location = COALESCE($5, location),
       total_seats = COALESCE($6, total_seats),
-      available_seats = total_seats,
-      price = COALESCE($7, price),
+      available_seats = $7,
+      price = COALESCE($8, price),
       updated_at = NOW()
 
 
-      WHERE id = $8
+      WHERE id = $9
       RETURNING *
   `,
     [
@@ -136,6 +162,7 @@ async function updateEventFromDb(
       date ?? null,
       location ?? null,
       total_seats ?? null,
+      remainingSeats,
       price ?? null,
       id,
     ],

@@ -25,4 +25,6 @@ const addEventSchemas = z.object({
   price: z.number().min(0, "Price cannot be negative"),
 });
 
-export const eventSchemas = { addEventSchemas };
+const updateEventSchemas = addEventSchemas.partial();
+
+export const eventSchemas = { addEventSchemas, updateEventSchemas };
