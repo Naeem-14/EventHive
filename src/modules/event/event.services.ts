@@ -2,10 +2,17 @@ import { error } from "node:console";
 import { pool } from "../../config/db";
 import AppError from "../../utils/AppError";
 import type IEvent from "./event.interface";
+import { eventSchemas } from "./event.schemas";
 
-async function addEventToDb(payload: IEvent, organizerId: string) {
+async function addEventToDb(payload: unknown, organizerId: string) {
+  const parsed = eventSchemas.addEventSchemas.safeParse(payload);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Validation Error";
+    throw new AppError(message, 400);
+  }
+
   const { title, description, category, date, location, total_seats, price } =
-    payload;
+    parsed.data;
 
   const result = await pool.query(
     `
