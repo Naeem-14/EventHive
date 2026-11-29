@@ -16,7 +16,9 @@ export function sendResponse<T>(res: Response, data: IResponse<T>) {
 }
 
 export function sendErrorResponse(res: Response, error: any) {
-  res.status(500).json({
+  const statusCode = error?.statusCode || 500;
+
+  res.status(statusCode).json({
     success: false,
     message: error?.message || "Internal Server Error",
     errors: error,
