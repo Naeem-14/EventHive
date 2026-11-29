@@ -5,13 +5,16 @@ import AppError from "../../utils/AppError";
 import type { LoginCredentials } from "../../types";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import config from "../../config/env";
+import { authSchemas } from "./auth.schemas";
 
-async function registerUserIntoDb(payload: IAuth) {
-  const { name, email, password, role } = payload;
-  if (!name || !email || !password) {
-    throw new AppError("Validation Failure", 400);
+async function registerUserIntoDb(payload: unknown) {
+  const parsed = authSchemas.registerUserSchemas.safeParse(payload);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Validation Failure";
+    throw new AppError(message, 400);
   }
 
+  const { name, email, password, role } = parsed.data;
   const userExists = await pool.query(
     `
       SELECT * FROM users WHERE email=$1
@@ -36,8 +39,14 @@ async function registerUserIntoDb(payload: IAuth) {
   return result;
 }
 
-async function loginUserIntoDb(payload: LoginCredentials) {
-  const { email, password } = payload;
+async function loginUserIntoDb(payload: unknown) {
+  const parsed = authSchemas.loginUserSchemas.safeParse(payload);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Validation Failure";
+    throw new AppError(message, 400);
+  }
+
+  const { email, password } = parsed.data;
 
   const result = await pool.query(
     `SELECT id, name, email, role, password FROM users WHERE email=$1`,
