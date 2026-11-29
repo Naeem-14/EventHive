@@ -56,6 +56,10 @@ async function seeEventsFromDb(searchQuery: string) {
 }
 
 async function getSingleEventFromDb(id: string) {
+  if (id.trim() === "" || !Number.isInteger(Number(id))) {
+    throw new AppError("Invalid Id", 400);
+  }
+
   const event = await pool.query(
     `
     SELECT * FROM events WHERE id=$1
