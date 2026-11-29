@@ -1,10 +1,15 @@
 import { pool } from "../../config/db";
 import AppError from "../../utils/AppError";
-import type IBooking from "./booking.interface";
+import { bookingSchemas } from "./booking.schemas";
 
-async function addBookingToDb(attendeeId: string, payload: IBooking) {
-  const { event_id, tickets_booked } = payload;
+async function addBookingToDb(attendeeId: string, payload: unknown) {
+  const parsed = bookingSchemas.addUserSchemas.safeParse(payload);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Validation Failure";
+    throw new AppError(message, 400);
+  }
 
+  const { event_id, tickets_booked } = parsed.data;
   const event = await pool.query(
     `
     SELECT * FROM events WHERE id=$1
@@ -20,7 +25,7 @@ async function addBookingToDb(attendeeId: string, payload: IBooking) {
     throw new AppError("Forbidden", 403);
   } else if (chosenEvent.date < new Date()) {
     throw new AppError("Event is already finished", 400);
-  } else if (chosenEvent.available_seats <= tickets_booked) {
+  } else if (chosenEvent.available_seats < tickets_booked) {
     throw new AppError("Insufficient seats", 400);
   }
 

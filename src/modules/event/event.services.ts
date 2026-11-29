@@ -1,7 +1,5 @@
-import { error } from "node:console";
 import { pool } from "../../config/db";
 import AppError from "../../utils/AppError";
-import type IEvent from "./event.interface";
 import { eventSchemas } from "./event.schemas";
 
 async function addEventToDb(payload: unknown, organizerId: string) {
