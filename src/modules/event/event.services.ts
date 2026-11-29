@@ -172,6 +172,10 @@ async function updateEventFromDb(
 }
 
 async function deleteEventFromDb(id: string, deletedBy: string) {
+  if (id.trim() === "" || !Number.isInteger(Number(id))) {
+    throw new AppError("Invalid Id", 400);
+  }
+
   const event = await pool.query(
     `
     SELECT * FROM events WHERE id=$1
