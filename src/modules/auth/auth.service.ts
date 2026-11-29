@@ -1,9 +1,7 @@
 import bcrypt from "bcryptjs";
 import { pool } from "../../config/db";
-import type IAuth from "./auth.interface";
 import AppError from "../../utils/AppError";
-import type { LoginCredentials } from "../../types";
-import jwt, { type SignOptions } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import config from "../../config/env";
 import { authSchemas } from "./auth.schemas";
 
