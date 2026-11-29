@@ -10,7 +10,7 @@ const registerUserSchemas = z.object({
   password: z
     .string()
     .trim()
-    .min(5, "Password must be at least 5 characters")
+    .min(5, "Password must be at least 5 characters long")
     .max(100, "Password too long"),
   role: z
     .enum(
@@ -25,7 +25,7 @@ const loginUserSchemas = z.object({
   password: z
     .string()
     .trim()
-    .min(5, "Password must be at least 5 characters")
+    .min(5, "Password must be at least 5 characters long")
     .max(100, "Password too long"),
 });
 

@@ -22,7 +22,7 @@ async function addBookingToDb(attendeeId: string, payload: unknown) {
   if (event.rowCount === 0) {
     throw new AppError("Event not found", 404);
   } else if (chosenEvent.organizer_id === attendeeId) {
-    throw new AppError("Forbidden", 403);
+    throw new AppError("Organizer can't book own event", 403);
   } else if (chosenEvent.date < new Date()) {
     throw new AppError("Event is already finished", 400);
   } else if (chosenEvent.available_seats < tickets_booked) {
@@ -91,7 +91,7 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
   if (booking.rowCount === 0) {
     throw new AppError("Booking not found", 404);
   } else if (userId !== userBooking.attendee_id) {
-    throw new AppError("Forbidden", 403);
+    throw new AppError("You are not the owner of this booking", 403);
   } else if (userBooking.status === "cancelled") {
     throw new AppError("Booking already cancelled", 409);
   }

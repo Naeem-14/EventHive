@@ -103,7 +103,7 @@ async function updateEventFromDb(
   }
 
   if (Object.keys(parsed.data).length === 0) {
-    throw new AppError("Empty Body", 400);
+    throw new AppError("The body is empty", 400);
   }
 
   const { title, description, category, date, location, total_seats, price } =
