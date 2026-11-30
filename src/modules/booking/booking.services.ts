@@ -3,7 +3,7 @@ import AppError from "../../utils/AppError";
 import { bookingSchemas } from "./booking.schemas";
 
 async function addBookingToDb(attendeeId: string, payload: unknown) {
-  const parsed = bookingSchemas.addUserSchemas.safeParse(payload);
+  const parsed = bookingSchemas.addBookingSchemas.safeParse(payload);
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? "Validation Failure";
     throw new AppError(message, 400);
@@ -115,8 +115,8 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
     UPDATE events
     SET
       available_seats = $1
-      WHERE id=$2
       updated_at = NOW()
+      WHERE id=$2
   `,
     [availableTickets, userBooking.event_id],
   );
