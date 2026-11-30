@@ -86,11 +86,13 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
   `,
     [bookingId],
   );
-  const userBooking = booking.rows[0];
-
   if (booking.rowCount === 0) {
     throw new AppError("Booking not found", 404);
-  } else if (userId !== userBooking.attendee_id) {
+  }
+
+  const userBooking = booking.rows[0];
+
+  if (userId !== userBooking.attendee_id) {
     throw new AppError("You are not the owner of this booking", 403);
   } else if (userBooking.status === "cancelled") {
     throw new AppError("Booking already cancelled", 409);
