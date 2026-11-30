@@ -5,7 +5,7 @@ A scalable, modular backend platform for managing community events, ticket reser
 ## Links
 
 - [GitHub Repo](https://github.com/Naeem-14/EventHive.git)
-- [Live Deployment](https://github.com)
+- [Live Deployment](https://event-hive-lake.vercel.app/)
 - [Interview Video](https://github.com)
 
 ## Tech Stack
