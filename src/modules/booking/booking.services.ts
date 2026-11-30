@@ -114,23 +114,22 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
 
   await pool.query(
     `
-    UPDATE events
-    SET
-      available_seats = $1,
-      updated_at = NOW()
+    UPDATE events SET
+      available_seats=$1,
+      updated_at=NOW()
       WHERE id=$2
-  `,
+    `,
     [availableTickets, userBooking.event_id],
   );
 
   const result = await pool.query(
     `
-    UPDATE bookings
-    SET status = 'cancelled',
-    updated_at = NOW()
-    WHERE id=$1
-    RETURNING *
-  `,
+      UPDATE bookings SET
+        status='cancelled',
+        updated_at=NOW()
+        WHERE id=$1
+      RETURNING *
+    `,
     [userBooking.id],
   );
 
