@@ -114,7 +114,7 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
     `
     UPDATE events
     SET
-      available_seats = $1
+      available_seats = $1,
       updated_at = NOW()
       WHERE id=$2
   `,
