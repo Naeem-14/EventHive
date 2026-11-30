@@ -116,6 +116,7 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
     SET
       available_seats = $1
       WHERE id=$2
+      updated_at = NOW()
   `,
     [availableTickets, userBooking.event_id],
   );
@@ -125,6 +126,7 @@ async function cancelBookingFromDb(bookingId: string, userId: string) {
     UPDATE bookings
     SET status = 'cancelled'
     WHERE id=$1
+    updated_at = NOW()
     RETURNING *
   `,
     [userBooking.id],
