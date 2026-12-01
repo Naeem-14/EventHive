@@ -4,6 +4,7 @@ import AppError from "../utils/AppError";
 
 export const pool = new Pool({
   connectionString: config.connection_string,
+  ssl: { rejectUnauthorized: false },
 });
 
 export async function initDb() {
